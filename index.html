@@ -12,7 +12,8 @@
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
-  section { scroll-margin-top: 60px; } #belepo { scroll-margin-top: 90px; } /* a ragadós menü ne takarja ki a címet */
+  section { scroll-margin-top: 60px; } #belepo, #profil, #gyujtemeny-cim { scroll-margin-top: 90px; }
+  #profil { margin-bottom: 40px; } /* a ragadós menü ne takarja ki a címet */
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
   body { margin: 0; background: var(--hatter); color: var(--szoveg);
          font-family: "Segoe UI", system-ui, sans-serif; line-height: 1.55; }
@@ -235,7 +236,9 @@
     </form>
     <p id="profil-hiba" class="profil-hiba"></p>
   </div>
-  <h2>Gyűjtemény</h2>
+  <!-- belépve a belépő sáv helyén a saját profil látszik -->
+  <div id="profil" hidden><div id="profil-tartalom"></div></div>
+  <h2 id="gyujtemeny-cim">Gyűjtemény</h2>
   <p class="alcim">56 Chovy-faj és 56 tárgy, öt ritkaságban. A ritkaság csak kinézet – erőt nem ad.
      A Legendás és Ultra Legendás titok marad, amíg meg nem szerzed! 🤫</p>
   <div class="vezerlok">
@@ -249,10 +252,6 @@
   <div class="esely-cimkek" id="esely-cimkek"></div>
   <div class="szurok" id="szurok"></div>
   <div class="galeria" id="galeria"></div>
-</div></section>
-
-<section id="profil" hidden><div class="belso">
-  <div id="profil-tartalom"></div>
 </div></section>
 
 <section id="parancsok"><div class="belso">
@@ -533,7 +532,7 @@ function profilRajzol(p) {
     <div class="profil">
       <div class="kartya" style="text-align:center"><img class="allat-kep" src="${kep}" alt="">${fej}
         <p style="margin-top:14px">${vedd(p.nev ?? "")}</p>
-        <a class="gomb" href="#allatok" style="margin:6px 0 10px">📖 Gyűjteményem</a><br>
+        <a class="gomb" href="#gyujtemeny-cim" style="margin:6px 0 10px">📖 Gyűjteményem</a><br>
         <button class="szuro" onclick="kilep()">Kilépés</button></div>
       <div class="kartya">
         <div class="adatok">
