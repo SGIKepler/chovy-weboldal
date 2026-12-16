@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chovy – SGKepler streamjének állatkás játéka</title>
+<style>
+  :root {
+    --hatter: #0f0d17; --kartya: #1a1726; --vonal: #2c2740;
+    --szoveg: #ece9f5; --halvany: #a29bba; --lila: #9b6bff; --lila2: #c9a8ff;
+    --kozonseges: #9aa3ad; --ritka: #3fa7ff; --epikus: #b45cff; --legendas: #ffb02e; --ultra: #ff4d6d;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  section { scroll-margin-top: 60px; } #belepo { scroll-margin-top: 90px; } /* a ragadós menü ne takarja ki a címet */
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body { margin: 0; background: var(--hatter); color: var(--szoveg);
+         font-family: "Segoe UI", system-ui, sans-serif; line-height: 1.55; }
+  a { color: var(--lila2); }
+  .belso { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  nav { position: sticky; top: 0; z-index: 5; background: rgba(15,13,23,.85);
+        backdrop-filter: blur(8px); border-bottom: 1px solid var(--vonal); }
+  nav .belso { display: flex; align-items: center; gap: 24px; height: 60px; }
+  nav .logo { font-weight: 800; font-size: 20px; display: flex; align-items: center; gap: 10px; }
+  nav .logo img { width: 34px; height: 34px; }
+  nav .linkek { margin-left: auto; display: flex; gap: 20px; }
+  nav .linkek a { color: var(--halvany); text-decoration: none; font-size: 15px; }
+  nav .linkek a:hover { color: var(--szoveg); }
+  nav .linkek { align-items: center; }
+  nav .linkek a.menu-profil { background: var(--lila); color: #fff; padding: 7px 14px; border-radius: 999px; font-weight: 700;
+    box-shadow: 0 0 0 0 rgba(155,107,255,.6); animation: pulzal 2.4s ease-out infinite; }
+  @keyframes pulzal { 0% { box-shadow: 0 0 0 0 rgba(155,107,255,.55); } 70%, 100% { box-shadow: 0 0 0 12px rgba(155,107,255,0); } }
+  .profil-belepo { position: relative; border-radius: 16px; padding: 14px 20px; margin-bottom: 34px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px;
+    background: radial-gradient(500px 220px at 90% 0%, rgba(155,107,255,.35), transparent 70%), linear-gradient(135deg, #241c3d, #1a1726);
+    border: 1px solid transparent; background-clip: padding-box; box-shadow: 0 0 0 1px rgba(155,107,255,.55), 0 20px 60px rgba(155,107,255,.18); }
+  .profil-belepo-szoveg { flex: 1 1 340px; display: flex; align-items: center; gap: 12px; }
+  .profil-belepo-szoveg b { font-size: 19px; white-space: nowrap; }
+  .profil-belepo p { color: var(--halvany); margin: 0; font-size: 14px; line-height: 1.4; }
+  .profil-belepo .profil-hiba { flex-basis: 100%; margin: -4px 0 0; font-size: 14px; }
+  .profil-belepo .profil-hiba:empty { display: none; }
+  .uj-cimke { display: inline-block; background: var(--legendas); color: #1a1300; font-weight: 800; font-size: 12px;
+    padding: 3px 10px; border-radius: 99px; letter-spacing: 1px; }
+  @media (prefers-reduced-motion: reduce) { nav .linkek a.menu-profil { animation: none; } }
+
+  header { padding: 80px 0 60px; background:
+           radial-gradient(600px 300px at 75% 40%, rgba(155,107,255,.25), transparent 70%); }
+  header .belso { display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; align-items: center; }
+  h1 { font-size: 52px; line-height: 1.1; margin: 0 0 16px; }
+  h1 span { color: var(--lila); }
+  header p { font-size: 19px; color: var(--halvany); margin: 0 0 28px; }
+  .gomb { display: inline-block; background: var(--lila); color: #fff; padding: 12px 22px;
+          border-radius: 10px; font-weight: 700; text-decoration: none; margin-right: 10px; }
+  .gomb.masodik { background: transparent; border: 1px solid var(--vonal); color: var(--szoveg); }
+  .hos-kep { display: flex; justify-content: center; align-items: center; gap: 10px; }
+  .hos-tojas { width: 42%; filter: drop-shadow(0 10px 30px rgba(155,107,255,.45));
+               animation: lebeg 4s ease-in-out infinite; transform-origin: 50% 90%; }
+  .valto { position: relative; width: 50%; aspect-ratio: 1; animation: lebeg 4s ease-in-out -2s infinite; }
+  .valto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
+               filter: drop-shadow(0 10px 30px color-mix(in srgb, var(--epikus) 60%, transparent)); }
+  .valto-nev { position: absolute; left: 0; right: 0; bottom: -26px; text-align: center; font-weight: 700;
+               color: var(--epikus); font-size: 14px; transition: opacity .4s; }
+  @keyframes lebeg { 0%, 100% { translate: 0 0; rotate: -3deg; } 50% { translate: 0 -12px; rotate: 3deg; } }
+  @media (prefers-reduced-motion: reduce) { .hos-tojas, .valto { animation: none; } }
+
+  section { padding: 60px 0; }
+  h2 { font-size: 32px; margin: 0 0 8px; }
+  .alcim { color: var(--halvany); margin: 0 0 32px; }
+
+  .lepesek { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .kartya { background: var(--kartya); border: 1px solid var(--vonal); border-radius: 14px; padding: 22px; }
+  .kartya .ikon { font-size: 30px; }
+  .kartya h3 { margin: 8px 0 6px; }
+  .kartya p { margin: 0; color: var(--halvany); font-size: 15px; }
+
+  .szurok { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+  .szuro { background: var(--kartya); border: 1px solid var(--vonal); color: var(--szoveg);
+           padding: 7px 14px; border-radius: 999px; cursor: pointer; font: inherit; font-size: 14px; }
+  .szuro.aktiv { background: var(--lila); border-color: var(--lila); }
+  .galeria { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+  .allat { background: var(--kartya); border: 1px solid var(--vonal); border-radius: 14px;
+           padding: 14px 10px 12px; text-align: center; transition: transform .15s; }
+  .allat:hover { transform: translateY(-4px); }
+  .allat img { width: 100%; aspect-ratio: 1; object-fit: contain; }
+  .allat .nev { font-weight: 600; font-size: 14px; margin-top: 6px; }
+  .allat .ritk { font-size: 12px; font-weight: 700; }
+  .allat[data-r="Ritka"] { border-color: color-mix(in srgb, var(--ritka) 45%, var(--vonal)); }
+  .allat[data-r="Epikus"] { border-color: color-mix(in srgb, var(--epikus) 55%, var(--vonal)); }
+  .allat[data-r="Legendás"] { border-color: var(--legendas); box-shadow: 0 0 18px rgba(255,176,46,.2); }
+  .allat[data-r="Ultra Legendás"] { border-color: var(--ultra); box-shadow: 0 0 22px rgba(255,77,109,.3); }
+
+  .titok-kep { position: relative; }
+  .titok-kep img { filter: brightness(0) blur(3px); opacity: .7; }
+  .titok-kep span { position: absolute; inset: 0; display: grid; place-items: center;
+                    font-size: 54px; font-weight: 800; color: var(--szoveg); text-shadow: 0 0 18px var(--lila); }
+  .vezerlok { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin-bottom: 22px; }
+  .vezerlok .fulek { margin-bottom: 0; }
+  .kapcsolo { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 600; user-select: none; transition: opacity .3s; }
+  .kapcsolo input { display: none; }
+  .kapcsolo i { width: 42px; height: 24px; border-radius: 99px; background: var(--vonal); position: relative; transition: background .3s; }
+  .kapcsolo i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%;
+                       background: #fff; transition: transform .3s cubic-bezier(.3,1.5,.6,1); }
+  .kapcsolo input:checked + i { background: var(--lila); }
+  .kapcsolo input:checked + i::after { transform: translateX(18px); }
+  .kapcsolo.tiltva { opacity: .4; pointer-events: none; }
+  .kapcsolo.kiemelt { padding: 8px 16px 8px 10px; border-radius: 999px; font-weight: 800;
+    background: linear-gradient(135deg, rgba(155,107,255,.28), rgba(255,176,46,.14));
+    box-shadow: 0 0 0 1px rgba(155,107,255,.7), 0 0 22px rgba(155,107,255,.25); transition: box-shadow .3s, background .3s; }
+  .kapcsolo.kiemelt:hover { box-shadow: 0 0 0 1px var(--lila2), 0 0 28px rgba(155,107,255,.45); }
+  .kapcsolo.kiemelt:has(input:not(:checked)) { animation: pulzal 2.4s ease-out infinite; }
+  .kapcsolo.kiemelt:has(input:checked) { background: var(--lila); box-shadow: 0 0 0 1px var(--lila2), 0 0 26px rgba(155,107,255,.5); }
+  .kapcsolo.kiemelt input:checked + i { background: #fff3; }
+  @media (prefers-reduced-motion: reduce) { .kapcsolo.kiemelt { animation: none !important; } }
+  .sajat-savok { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .6s ease, margin .6s ease; margin-bottom: 0; }
+  .sajat-savok.nyitva { grid-template-rows: 1fr; margin-bottom: 18px; }
+  .sajat-savok > div { overflow: hidden; }
+  .profil-belepo { transition: opacity .5s ease, transform .5s ease; }
+  .profil-belepo.rejtve { display: none; }
+  .tipp { color: var(--legendas); min-height: 1.2em; margin: -10px 0 14px; font-size: 14px; }
+  .fulek { display: inline-flex; background: var(--kartya); border: 1px solid var(--vonal); border-radius: 12px; padding: 4px; margin-bottom: 22px; }
+  .ful { background: none; border: 0; color: var(--halvany); font: inherit; font-weight: 700; padding: 9px 18px; border-radius: 9px; cursor: pointer; }
+  .ful.aktiv { background: var(--lila); color: #fff; }
+  .allat img { transition: filter .8s ease, opacity .8s ease; }
+  .allat .nev { transition: color .8s ease; }
+  .allat { transition: transform .15s, box-shadow .8s ease, opacity .8s ease; }
+  .allat.nincs { opacity: .75; }
+  .allat.nincs img { filter: grayscale(1) brightness(.45); }
+  .allat.nincs .nev { color: var(--halvany); }
+  .allat.megvan { box-shadow: 0 0 0 2px var(--szin), 0 0 18px color-mix(in srgb, var(--szin) 35%, transparent); position: relative; }
+  .allat.megvan::after { content: "✓"; position: absolute; top: 6px; right: 9px; font-weight: 800; color: var(--szin);
+                        animation: pipa .5s cubic-bezier(.3,1.6,.6,1); }
+  @keyframes pipa { from { transform: scale(0); opacity: 0; } }
+  .esely { display: flex; height: 14px; border-radius: 99px; overflow: hidden; margin: 0 0 8px; }
+  .esely-cimkek { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; color: var(--halvany); margin-bottom: 26px; }
+  .esely-cimkek b { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; }
+
+  table { width: 100%; border-collapse: collapse; background: var(--kartya);
+          border: 1px solid var(--vonal); border-radius: 14px; overflow: hidden; }
+  td { padding: 12px 16px; border-top: 1px solid var(--vonal); font-size: 15px; }
+  tr:first-child td { border-top: 0; }
+  td:first-child { width: 230px; }
+  code { background: #251f38; color: var(--lila2); padding: 3px 8px; border-radius: 6px;
+         font-family: Consolas, monospace; font-size: 14px; }
+  .jutalom { background: #3a2a10; color: var(--legendas); }
+
+  .discord { background: linear-gradient(135deg, #2a2160, #1a1726); border: 1px solid var(--vonal);
+             border-radius: 18px; padding: 36px; display: flex; align-items: center; gap: 30px; }
+  .discord p { color: var(--halvany); margin: 6px 0 0; }
+  .discord .gomb { margin-left: auto; white-space: nowrap; background: #5865f2; }
+
+  .kod-urlap { display: flex; gap: 10px; flex-wrap: wrap; }
+  .kod-urlap input { background: var(--kartya); border: 1px solid var(--vonal); color: var(--szoveg);
+    border-radius: 10px; padding: 9px 14px; font: 600 16px Consolas, monospace; letter-spacing: 2px; width: 220px; }
+  .kod-urlap .gomb { padding: 9px 20px; margin: 0; }
+  .kod-urlap .gomb { border: 0; cursor: pointer; font: inherit; font-weight: 700; }
+  .profil-hiba { color: var(--ultra); min-height: 1em; }
+  .profil { display: grid; grid-template-columns: 300px 1fr; gap: 18px; }
+  .profil .allat-kep { width: 100%; aspect-ratio: 1; object-fit: contain; }
+  .profil h3 { margin: 0 0 4px; }
+  .adatok { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin-bottom: 18px; }
+  .adat { background: #221d33; border-radius: 10px; padding: 10px 12px; }
+  .adat b { display: block; font-size: 20px; } .adat span { color: var(--halvany); font-size: 13px; }
+  .targyak { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; margin-bottom: 18px; }
+  .targy { background: #221d33; border-radius: 10px; padding: 8px; text-align: center; font-size: 12px; position: relative; }
+  .targy img { width: 100%; aspect-ratio: 1; object-fit: contain; }
+  .targy .db { position: absolute; top: 6px; right: 8px; font-weight: 800; }
+  .album-sor { display: grid; grid-template-columns: 120px 1fr 60px; gap: 10px; align-items: center; font-size: 14px; margin: 6px 0; }
+  .sav { height: 10px; background: #221d33; border-radius: 99px; overflow: hidden; } .sav i { display: block; height: 100%; }
+  @media (max-width: 800px) { .profil { grid-template-columns: 1fr; } }
+  footer { padding: 30px 0 50px; color: var(--halvany); font-size: 14px; text-align: center; }
+
+  @media (max-width: 800px) {
+    header .belso, .lepesek { grid-template-columns: 1fr; }
+    h1 { font-size: 38px; } nav .linkek a:not(.menu-profil) { display: none; }
+    .discord { flex-direction: column; text-align: center; } .discord .gomb { margin: 0; }
+  }
+</style>
+</head>
+<body>
+
+<nav><div class="belso">
+  <div class="logo"><img src="kepek/ikon.png" alt="">Chovy</div>
+  <div class="linkek">
+    <a href="#hogyan">Hogyan működik</a><a href="#allatok">Gyűjtemény</a>
+    <a href="#parancsok">Parancsok</a><a href="#discord">Discord</a><a href="#belepo" class="menu-profil" id="menu-profil">🔑 Profilom</a>
+  </div>
+</div></nav>
+
+<header><div class="belso">
+  <div>
+    <h1>Szerezd meg a saját <span>Chovydat!</span></h1>
+    <p>SGKepler streamjének állatkás játéka. Keltesd ki, etesd, küldd kalandra, párbajozz vele,
+       és győzzétek le együtt a raid bosst.</p>
+    <a class="gomb" href="https://twitch.tv/sgkepler">▶ Irány a stream</a>
+    <a class="gomb masodik" href="#hogyan">Hogyan kezdjem?</a>
+  </div>
+  <div class="hos-kep">
+    <img class="hos-tojas" src="kepek/allatok/tojas-overlay.png" alt="Misztikus tojás">
+    <div class="valto" id="valto"><div class="valto-nev" id="valto-nev"></div></div>
+  </div>
+</div></header>
+
+<section id="hogyan"><div class="belso">
+  <h2>Hogyan működik?</h2>
+  <p class="alcim">Csatornapontból indul minden, a többit a szerencse és a kitartás dönti el.</p>
+  <div class="lepesek">
+    <div class="kartya"><div class="ikon">🥚</div><h3>1. Kelts ki egyet</h3>
+      <p>Váltsd be az <b>Új állat</b> jutalmat. A tojás 2 etetés után kikel: Közönségestől Ultra Legendásig bármi lehet.</p></div>
+    <div class="kartya"><div class="ikon">🍖</div><h3>2. Etesd</h3>
+      <p>Minden <b>Etetés</b> +1 erő. 40 erőtől felnőtt, 100-tól végső forma ✨ lesz belőle.</p></div>
+    <div class="kartya"><div class="ikon">🗺️</div><h3>3. Kalandozz</h3>
+      <p>A <b>Kaland</b> coint és tárgyat hoz. Néha felbukkan valakinek a Chovyja: az első <code>!collect</code> viszi!</p></div>
+    <div class="kartya"><div class="ikon">⚔️</div><h3>Párbaj</h3>
+      <p>Hívj ki bárkit. A győztes tárgyat visz el – kivéve, ami a <b>vitrinben</b> van.</p></div>
+    <div class="kartya"><div class="ikon">🐉</div><h3>Raid boss</h3>
+      <p>Néha megjelenik egy boss. <code>!join</code>, aztán üssétek együtt 3 percig!</p></div>
+    <div class="kartya"><div class="ikon">📖</div><h3>Album</h3>
+      <p>Gyűjtsd össze az összes fajt és tárgyat egy ritkaságból, és jutalmat kapsz érte.</p></div>
+  </div>
+</div></section>
+
+
+
+<section id="allatok"><div class="belso">
+  <div class="profil-belepo" id="belepo">
+    <div class="profil-belepo-szoveg">
+      <span class="uj-cimke">ÚJ</span><b>Profilom 🔑</b>
+      <p>Discordon írd be: <code>/profilkod</code>, és másold be ide a kódot.
+         Így látod a saját Chovydat és gyűjteményedet – csak te!</p>
+    </div>
+    <form id="kod-urlap" class="kod-urlap">
+      <input id="kod" placeholder="XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" aria-label="Profilkód">
+      <button class="gomb" type="submit">Belépés</button>
+    </form>
+    <p id="profil-hiba" class="profil-hiba"></p>
+  </div>
+  <h2>Gyűjtemény</h2>
+  <p class="alcim">56 Chovy-faj és 56 tárgy, öt ritkaságban. A ritkaság csak kinézet – erőt nem ad.
+     A Legendás és Ultra Legendás titok marad, amíg meg nem szerzed! 🤫</p>
+  <div class="vezerlok">
+    <div class="fulek" id="fulek"><button class="ful aktiv" data-ful="faj">🐾 Chovyk</button><button class="ful" data-ful="targy">🎁 Tárgyak</button></div>
+    <label class="kapcsolo kiemelt"><input type="checkbox" id="sajat-mutat"><i></i>✨ Saját gyűjteményem</label>
+    <label class="kapcsolo" id="elol-cimke"><input type="checkbox" id="elol"><i></i>Megszerzettek elöl</label>
+  </div>
+  <p class="tipp" id="sajat-tipp"></p>
+  <div id="sajat-savok" class="sajat-savok"></div>
+  <div class="esely" id="esely"></div>
+  <div class="esely-cimkek" id="esely-cimkek"></div>
+  <div class="szurok" id="szurok"></div>
+  <div class="galeria" id="galeria"></div>
+</div></section>
+
+<section id="profil" hidden><div class="belso">
+  <div id="profil-tartalom"></div>
+</div></section>
+
+<section id="parancsok"><div class="belso">
+  <h2>Parancsok</h2>
+  <p class="alcim"><code class="jutalom">sárga</code> = csatornapontos jutalom, <code>lila</code> = chatparancs.</p>
+  <table>
+    <tr><td><code class="jutalom">Új állat</code></td><td>Kapsz egy tojást.</td></tr>
+    <tr><td><code class="jutalom">Etetés</code></td><td>+1 erő, óránként egyszer. Egymás utáni streameken többet ér 🔥</td></tr>
+    <tr><td><code class="jutalom">Kaland</code></td><td>Coin + 1 tárgy, óránként.</td></tr>
+    <tr><td><code class="jutalom">Párbaj</code></td><td>Írd be az ellenfél nevét.</td></tr>
+    <tr><td><code>!leltar</code></td><td>Megnézheted, mid van.</td></tr>
+    <tr><td><code>!vesz torta</code></td><td>Kaja vagy erősítő vásárlása coinért.</td></tr>
+    <tr><td><code>!vitrin &lt;tárgy&gt;</code></td><td>Védett hely: párbajban nem lehet elvinni.</td></tr>
+    <tr><td><code>!join</code> · <code>!tamad</code></td><td>Beszállás a raid boss elleni harcba, támadás.</td></tr>
+    <tr><td><code>!album</code></td><td>A gyűjteményed összesítője.</td></tr>
+    <tr><td><code>!udv</code></td><td>Raiddel jöttél? 10 percig azonnal kapsz egy kikelt Chovyt és 20 coint.</td></tr>
+  </table>
+</div></section>
+
+<section id="discord"><div class="belso">
+  <div class="discord">
+    <div><h2 style="margin:0">Discordon is játszhatsz 💬</h2>
+      <p>Stream nélkül is: leltár, piac, csere, ranglista és napi jutalom. Csak kösd össze a fiókod:
+         Discordon <code>/osszekot</code>, utána a stream chatbe <code>!osszekot &lt;kód&gt;</code>.</p></div>
+    <a class="gomb" href="#">Csatlakozom</a>
+  </div>
+  <table style="margin-top:18px">
+    <tr><td><code>/napi</code></td><td>Napi coin és egy tárgy.</td></tr>
+    <tr><td><code>/leltar</code></td><td>A Chovyd, a coinod és a tárgyaid (csak te látod).</td></tr>
+    <tr><td><code>/album [ritkaság]</code></td><td>A gyűjteményed, ritkaságonként is (csak te látod).</td></tr>
+    <tr><td><code>/vitrin</code></td><td>Tárgy védelembe helyezése.</td></tr>
+    <tr><td><code>/bolt</code> · <code>/vesz</code></td><td>Kaják és erősítők coinért.</td></tr>
+    <tr><td><code>/mutat</code></td><td>Mutasd meg a többieknek a Chovydat.</td></tr>
+    <tr><td><code>/ranglista</code></td><td>A legerősebb Chovyk és a te helyezésed.</td></tr>
+    <tr><td><code>/piac</code> · <code>/keres</code></td><td>Tárgyak eladása és vételi hirdetés (a #piac csatornában).</td></tr>
+    <tr><td><code>/csere</code></td><td>Tárgycsere egy másik játékossal.</td></tr>
+    <tr><td><code>/profilkod</code></td><td>Kódot kapsz, amivel ezen az oldalon megnézheted a saját profilod.</td></tr>
+  </table>
+</div></section>
+
+
+
+
+<footer>Chovy · SGKepler streamjének játéka · minta, nem végleges</footer>
+
+<script>
+const SZINEK = { "Közönséges": "--kozonseges", "Ritka": "--ritka", "Epikus": "--epikus",
+                 "Legendás": "--legendas", "Ultra Legendás": "--ultra" };
+const ESELY = { "Közönséges": 64, "Ritka": 25, "Epikus": 8, "Legendás": 2, "Ultra Legendás": 1 };
+const ALLATOK = {
+  "Közönséges": "Gombolonc|gombolonc,Mohaeb|mohaeb,Kavicshátú|kavicshátú,Szárnyasgombóc|szárnyasgombóc,Tűzpipis|tűpips,Tavirózsás|tavirózsás,Szarvasgolyó|szarbasgolyó,Pöttyös maki|pöttyös maki,Sárporonty|sárporonty,Felhőbárány|felhőbárány,Tüskebogyó|tüskebogyó,Kutyakobold|kutyakobold,Lángmancsi|Lángmancsi,Gombamanóka|gombamanók,Leveleske|leveleske,Pelyhes kopoltyús|pelyhes kopoltyús,Barlangi denevérke|barlangi denevér,Köves gyík|köves gyík,Vakondmanó|vakondmanó,Vízi hódka|vízi hódka,Erdei kópé|erdei kópé,Ugrifüles|ugrifüles,Álarcos rablóka|álarcos rablóka,Pillangóhernyó|pillangóhernyó,Csillagcsibe|csillagcsibe",
+  "Ritka": "Kristálycsáp|kristálycsáp,Lángpamacska|lángpamacska,Felhőkeltő|felhőkeltő,Gombatündérke|gombatündérke,Óraműves kütyü|óraműves kütyü,Árnykosza|árnykosza,Buboréktakaró|buboréktakaró,Szarvas cserje|szarvas cserje,Üvegszellem|üvegszellem,Holdporozó|holdporozó,Sivatagi homokfaló|sivatagi homokfaló,Mágusbogárka|mágusbogárka,Koralllény|koralllény,Kőmorzsa|Kőmorzsa",
+  "Epikus": "Lávasárkányka|lávasárkányka,Asztrálvándor|asztrálvándor,Kristályőrző|kristályőrző,Árnylovagka|árnyloovagka,Felhőcsikó|felhőcsikó,Maszkos szellem|maszkos szellem,Viharőrző|viharőrző,Tengeri szirénke|tengeri szirénke,Éjféli ködgolyó|éjféli ködgolyó",
+  "Legendás": "?|?,?|?,?|?,?|?,?|?",
+  "Ultra Legendás": "?|?,?|?,?|?"
+};
+
+const esely = document.getElementById("esely"), cimkek = document.getElementById("esely-cimkek");
+for (const r in ESELY) {
+  const d = document.createElement("div");
+  d.style.cssText = `flex:${ESELY[r]};background:var(${SZINEK[r]})`;
+  esely.append(d);
+  cimkek.insertAdjacentHTML("beforeend", `<span><b style="background:var(${SZINEK[r]})"></b>${r} ${ESELY[r]}%</span>`);
+}
+
+// A Legendás és Ultra Legendás fajok és tárgyak titkosak: se a nevük, se a képük nem kerül az oldalra,
+// csak a darabszámuk ("?"). A saját profilban a megszerzettek látszanak (a profil JSON-jából).
+const TITKOS = ["Legendás", "Ultra Legendás"];
+const TARGYAK = {
+  "Közönséges": "bot|kavics|lyukas zokni|fakanál|gumikacsa|parafadugó|féltett gomb|régi buszjegy|csorba bögre|madzag|toboz|papírhajó|rozsdás kulcs|halszálka|üveggolyó|pattogós labda|maradék pogácsa|egér alakú radír|hiányos puzzle|kósza pillecukor|gyűrött térkép|fél pár papucs|szappanbuborék-fújó|törött ceruza|kartondoboz",
+  "Ritka": "piros masni|csengő|csíkos sál|bőr nyakörv|pörgettyű|iránytű|mini hátizsák|bojtos sapka|szerencsepatkó|zenélő doboz|nagyító|csillámos labda|kalózkendő|horgászbot",
+  "Epikus": "varázskalap|napszemüveg|lovagi sisak|világító lámpás|repülő szőnyeg|sárkánytojás-héj|űrhajós sisak|arany horgony|időutazó zsebóra",
+  "Legendás": "?|?|?|?|?",
+  "Ultra Legendás": "?|?|?"
+};
+// fajta -> ritkaság -> [[név, képfájl]]; titkosnál a név null
+const KATALOGUS = { faj: {}, targy: {} };
+for (const r in ALLATOK) KATALOGUS.faj[r] = ALLATOK[r].split(",").map((x) => { const [n, k] = x.split("|"); return n === "?" ? [null, null] : [n, k + ".png"]; });
+for (const r in TARGYAK) KATALOGUS.targy[r] = TARGYAK[r].split("|").map((n) => (n === "?" ? [null, null] : [n, n + ".png"]));
+// A képek helye; a feltöltéskor (weboldal.js) a képútvonalak a kepek/ mappára cserélődnek
+const KEP_UT = { faj: "kepek/allatok/", targy: "kepek/targyak/" };
+const vedd = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+// Egy kártya HTML-je. A megvan/nincs állapot data-allapot-ban jön, osztályként a galeriaFrissit teszi fel,
+// hogy a szürkülés fokozatos legyen. A data-kulcs alapján követi a kártyákat az átrendezés animációja.
+function kartya(fajta, r, nev, kep, allapot, kulcs) {
+  const szin = `var(${SZINEK[r]})`;
+  const fej = `class="allat${nev ? "" : " titkos"}" data-r="${r}" data-kulcs="${vedd(kulcs)}" data-allapot="${allapot ?? ""}" style="--szin:${szin}"`;
+  if (!nev) return `<div ${fej}><div class="titok-kep"><img src="kepek/allatok/tojas-overlay.png" alt="">
+    <span>?</span></div><div class="nev">???</div><div class="ritk" style="color:${szin}">${r}</div></div>`;
+  return `<div ${fej}>
+    <img loading="lazy" src="${KEP_UT[fajta]}${encodeURIComponent(kep)}" alt="" onerror="this.style.visibility='hidden'">
+    <div class="nev">${vedd(nev)}</div><div class="ritk" style="color:${szin}">${r}</div></div>`;
+}
+
+// sajat: { ritkasag: { megvan: [nevek], kepek: {név: fájl} } } (a profilból); nélküle a nyilvános katalógus
+function katalogusHTML(fajta, sajat) {
+  let h = "";
+  for (const r in KATALOGUS[fajta]) {
+    const lista = KATALOGUS[fajta][r];
+    const megvan = new Set(sajat?.[r]?.megvan ?? []);
+    if (TITKOS.includes(r)) {
+      // a megszerzett titkos darabok látszanak, a többi "?"
+      const nevek = sajat ? [...megvan] : [];
+      for (const n of nevek) h += kartya(fajta, r, n, fajta === "faj" ? sajat[r].kepek?.[n] : n + ".png", "megvan", n);
+      for (let i = nevek.length; i < lista.length; i++) h += kartya(fajta, r, null, null, sajat ? "nincs" : "", `?${r}${i}`);
+    } else {
+      for (const [n, k] of lista) h += kartya(fajta, r, n, k, sajat ? (megvan.has(n) ? "megvan" : "nincs") : "", n);
+    }
+  }
+  return h;
+}
+
+const MOZGAS = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Új tartalom a galériába, animálva: a megmaradó kártyák a régi helyükről csúsznak az újra (FLIP),
+// a színváltás a régi állapotból indul (CSS transition), az új kártyák beúsznak.
+function galeriaFrissit(g, html, { elol, ritk }) {
+  const regi = new Map();
+  for (const c of g.children) {
+    if (c.style.display !== "none") regi.set(c.dataset.kulcs, { hely: c.getBoundingClientRect(), osztaly: c.dataset.osztaly ?? "" });
+  }
+  g.innerHTML = html;
+  let kartyak = [...g.children];
+  if (elol) {
+    // stabil rendezés: a megszerzettek előre, a ritkasági sorrend marad
+    kartyak = [...kartyak.filter((c) => c.dataset.allapot === "megvan"), ...kartyak.filter((c) => c.dataset.allapot !== "megvan")];
+    g.append(...kartyak);
+  }
+  for (const c of kartyak) {
+    c.style.display = ritk === "Mind" || c.dataset.r === ritk ? "" : "none";
+    const o = regi.get(c.dataset.kulcs);
+    if (o?.osztaly) c.classList.add(o.osztaly); // a régi állapotból indul
+  }
+  void g.offsetWidth; // a böngésző rögzíti a kiinduló állapotot
+  let uj = 0;
+  for (const c of kartyak) {
+    const allapot = c.dataset.allapot;
+    c.classList.remove("megvan", "nincs");
+    if (allapot) c.classList.add(allapot);
+    c.dataset.osztaly = allapot;
+    if (!MOZGAS || c.style.display === "none") continue;
+    const o = regi.get(c.dataset.kulcs);
+    const most = c.getBoundingClientRect();
+    if (o) {
+      const dx = o.hely.left - most.left, dy = o.hely.top - most.top;
+      if (dx || dy) c.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }],
+        { duration: 650, easing: "cubic-bezier(.2,.8,.2,1)" });
+    } else {
+      c.animate([{ opacity: 0, transform: "translateY(14px) scale(.94)" }, { opacity: 1, transform: "none" }],
+        { duration: 450, delay: Math.min(uj++ * 15, 400), easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" });
+    }
+  }
+}
+
+// Fülek + ritkaságszűrő + galéria együtt; a sajat() adja a saját albumot (vagy null-t)
+function gyujtemeny({ fulek, szurok, galeria, sajat, elol }) {
+  const allas = { fajta: "faj", ritk: "Mind" };
+  const rajzol = () => galeriaFrissit(galeria, katalogusHTML(allas.fajta, sajat(allas.fajta)), { elol: elol(), ritk: allas.ritk });
+  fulek.querySelectorAll(".ful").forEach((f) => (f.onclick = () => {
+    fulek.querySelectorAll(".ful").forEach((x) => x.classList.toggle("aktiv", x === f));
+    allas.fajta = f.dataset.ful;
+    rajzol();
+    allas.onFul?.(allas.fajta);
+  }));
+  szurok.innerHTML = "";
+  for (const r of ["Mind", ...Object.keys(ESELY)]) {
+    const b = document.createElement("button");
+    b.className = "szuro" + (r === "Mind" ? " aktiv" : ""); b.textContent = r; b.type = "button";
+    b.onclick = () => {
+      szurok.querySelectorAll(".szuro").forEach((x) => x.classList.toggle("aktiv", x === b));
+      allas.ritk = r;
+      rajzol();
+    };
+    szurok.append(b);
+  }
+  allas.rajzol = rajzol;
+  rajzol();
+  return allas;
+}
+
+// A profil album-adata fajtánként, ritkaság szerint (PROFIL a betöltött profil, vagy null)
+let PROFIL = null;
+const sajatAlbum = (fajta) => (PROFIL ? Object.fromEntries(PROFIL.album[fajta].map((x) => [x.ritkasag, x])) : null);
+
+// Főoldali gyűjtemény
+const sajatMutat = document.getElementById("sajat-mutat"), elolBe = document.getElementById("elol");
+const fo = gyujtemeny({
+  fulek: document.getElementById("fulek"), szurok: document.getElementById("szurok"), galeria: document.getElementById("galeria"),
+  sajat: (fajta) => (sajatMutat.checked ? sajatAlbum(fajta) : null),
+  elol: () => sajatMutat.checked && elolBe.checked
+});
+function kapcsolokFrissit() {
+  document.getElementById("elol-cimke").classList.toggle("tiltva", !sajatMutat.checked);
+}
+// Ritkaságonkénti haladás a saját gyűjteményhez (fül szerint), lenyíló animációval
+function savokFrissit() {
+  const hely = document.getElementById("sajat-savok");
+  const lathato = sajatMutat.checked && PROFIL;
+  if (lathato) {
+    hely.innerHTML = "<div>" + PROFIL.album[fo.fajta].map((x) =>
+      `<div class="album-sor"><span style="color:var(${SZINEK[x.ritkasag]})">${x.ritkasag}</span>
+       <div class="sav"><i style="width:${(x.megvan.length / x.osszes) * 100}%;background:var(${SZINEK[x.ritkasag]})"></i></div>
+       <span>${x.megvan.length}/${x.osszes}</span></div>`).join("") + "</div>";
+  }
+  hely.classList.toggle("nyitva", Boolean(lathato));
+}
+fo.onFul = savokFrissit;
+sajatMutat.onchange = () => {
+  const tipp = document.getElementById("sajat-tipp");
+  if (sajatMutat.checked && !PROFIL) {
+    sajatMutat.checked = false;
+    tipp.innerHTML = 'Ehhez előbb add meg a kódodat a <a href="#belepo">Profilom</a> sávban (Discordon: <code>/profilkod</code>).';
+    return;
+  }
+  tipp.textContent = "";
+  kapcsolokFrissit();
+  fo.rajzol();
+  savokFrissit();
+};
+elolBe.onchange = () => fo.rajzol();
+kapcsolokFrissit();
+
+// --- Fejléc: a tojás mellett váltakoznak az epikus Chovyk
+(function () {
+  const valto = document.getElementById("valto"), felirat = document.getElementById("valto-nev");
+  const epikusok = KATALOGUS.faj["Epikus"];
+  let i = Math.floor(Math.random() * epikusok.length), most = null;
+  function kovetkezo() {
+    const [nev, kep] = epikusok[i++ % epikusok.length];
+    const img = new Image();
+    img.src = `kepek/allatok/${encodeURIComponent(kep)}`;
+    img.alt = nev;
+    img.onload = () => {
+      valto.append(img);
+      img.animate([{ opacity: 0, transform: "scale(.4) rotate(-18deg)" }, { opacity: 1, transform: "scale(1.08) rotate(4deg)", offset: .7 },
+                   { opacity: 1, transform: "none" }], { duration: 900, easing: "cubic-bezier(.2,.8,.2,1)" });
+      if (most) {
+        const regi = most;
+        regi.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(1.25) rotate(10deg)" }],
+          { duration: 500, easing: "ease-in", fill: "forwards" }).onfinish = () => regi.remove();
+      }
+      most = img;
+      felirat.style.opacity = 0;
+      setTimeout(() => { felirat.textContent = `✨ ${nev} · Epikus`; felirat.style.opacity = 1; }, 300);
+    };
+  }
+  kovetkezo();
+  if (MOZGAS) setInterval(kovetkezo, 5500);
+})();
+
+// --- Profilom: a kód SHA-256 hash-e a fájl neve, a tartalom a kódból képzett kulccsal AES-GCM-titkosított
+// (ugyanúgy, mint a bot profil.js-ében), mert a feltöltött oldal fájljait bárki láthatja ---
+const normalizal = (k) => k.toUpperCase().replace(/[^A-Z0-9]/g, "");
+const sha256 = async (s) => new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)));
+const hex = (b) => [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
+const hashel = async (kod) => hex(await sha256(normalizal(kod)));
+async function kibont({ iv, adat }, kod) {
+  const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  const kulcs = await crypto.subtle.importKey("raw", await sha256("chovy-kulcs|" + normalizal(kod)), "AES-GCM", false, ["decrypt"]);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(iv) }, kulcs, b64(adat))));
+}
+const szinRitk = (r) => `var(${SZINEK[r] ?? "--kozonseges"})`;
+
+function profilRajzol(p) {
+  const a = p.allat;
+  const kep = a?.kep ? `kepek/allatok/${encodeURIComponent(a.kep)}` : "kepek/allatok/tojas-overlay.png";
+  const fej = a?.faj
+    ? `<h3>${vedd(a.faj)}</h3><div style="color:${szinRitk(a.ritkasag)};font-weight:700">${vedd(a.ritkasag)}</div>
+       <div style="color:var(--halvany)">${vedd(a.szint)} · ${a.ero} erő${a.hely ? ` · ${a.hely}. hely` : ""}</div>`
+    : a ? `<h3>Tojás 🥚</h3><div style="color:var(--halvany)">${a.tojas} etetést kapott</div>`
+    : `<h3>Még nincs Chovyd</h3><div style="color:var(--halvany)">Váltsd be az Új állat jutalmat!</div>`;
+  const targyak = p.targyak.map((t) => `<div class="targy" style="border:1px solid ${szinRitk(t.ritkasag)}">
+      <span class="db">${t.darab > 1 ? "x" + t.darab : ""}</span>
+      <img src="kepek/targyak/${encodeURIComponent(t.nev)}.png" alt="" onerror="this.style.visibility='hidden'">
+      <div>${t.vitrinben ? "🛡️ " : ""}${vedd(t.nev)}</div></div>`).join("") || "<p style='color:var(--halvany)'>Még nincs tárgyad.</p>";
+  document.getElementById("profil-tartalom").innerHTML = `
+    <div class="profil">
+      <div class="kartya" style="text-align:center"><img class="allat-kep" src="${kep}" alt="">${fej}
+        <p style="margin-top:14px">${vedd(p.nev ?? "")}</p>
+        <a class="gomb" href="#allatok" style="margin:6px 0 10px">📖 Gyűjteményem</a><br>
+        <button class="szuro" onclick="kilep()">Kilépés</button></div>
+      <div class="kartya">
+        <div class="adatok">
+          <div class="adat"><b>${p.coin}</b><span>coin</span></div>
+          <div class="adat"><b>${p.sorozat.most}</b><span>stream sorozat</span></div>
+          <div class="adat"><b>${p.sorozat.osszes}</b><span>stream összesen</span></div>
+          <div class="adat"><b>${vedd(p.erosito ?? "–")}</b><span>erősítő</span></div>
+        </div>
+        <h3>Tárgyaid</h3><div class="targyak">${targyak}</div>
+        <p style="color:var(--halvany);font-size:13px;margin-top:14px">Frissítve: ${new Date(p.frissitve).toLocaleString("hu-HU")}</p>
+      </div>
+    </div>
+`;
+  PROFIL = p;
+  // belépve: nem kell a belépő doboz, a fő gyűjtemény átvált a saját gyűjteményre
+  document.querySelector(".profil-belepo").classList.add("rejtve");
+  document.getElementById("profil").hidden = false;
+  document.getElementById("menu-profil").href = "#profil";
+  sajatMutat.checked = true;
+  document.getElementById("sajat-tipp").textContent = "";
+  kapcsolokFrissit();
+  fo.rajzol();
+  savokFrissit();
+}
+
+async function profilBetolt(kod) {
+  const hiba = document.getElementById("profil-hiba");
+  hiba.textContent = "";
+  if (normalizal(kod).length !== 12) { hiba.textContent = "A kód 12 karakterből áll (pl. ABCD-EFGH-JKMN)."; return; }
+  try {
+    const v = await fetch(`profil/${await hashel(kod)}.json`, { cache: "no-store" });
+    if (!v.ok) throw 0;
+    profilRajzol(await kibont(await v.json(), kod));
+    localStorage.setItem("chovyKod", kod); // ezen a gépen megjegyzi
+  } catch {
+    hiba.textContent = "Nincs ilyen kód. Lehet, hogy elírtad, vagy azóta új kódot kértél.";
+    document.getElementById("profil-tartalom").innerHTML = "";
+  }
+}
+function kilep() {
+  localStorage.removeItem("chovyKod");
+  PROFIL = null;
+  document.querySelector(".profil-belepo").classList.remove("rejtve");
+  document.getElementById("profil").hidden = true;
+  document.getElementById("menu-profil").href = "#belepo";
+  if (sajatMutat.checked) { sajatMutat.checked = false; kapcsolokFrissit(); fo.rajzol(); }
+  savokFrissit();
+  document.getElementById("profil-tartalom").innerHTML = "";
+  document.getElementById("kod").value = "";
+}
+document.getElementById("kod-urlap").onsubmit = (e) => { e.preventDefault(); profilBetolt(document.getElementById("kod").value); };
+const mentett = localStorage.getItem("chovyKod");
+if (mentett) { document.getElementById("kod").value = mentett; profilBetolt(mentett); }
+</script>
+</body>
+</html>
